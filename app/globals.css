@@ -1,0 +1,487 @@
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(1200px 700px at 50% 0%, rgba(255,255,255,0.35), transparent 60%),
+    linear-gradient(180deg, #bfefff 0%, #87b7ff 35%, #2f64ff 70%, #0a1440 100%);
+  padding: 24px 16px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+
+/* 별빛/안개 레이어(고정) */
+.App::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(2px 2px at 20% 20%, rgba(255,255,255,0.55) 40%, transparent 45%),
+    radial-gradient(2px 2px at 70% 25%, rgba(255,255,255,0.45) 40%, transparent 45%),
+    radial-gradient(1.5px 1.5px at 40% 12%, rgba(255,255,255,0.35) 40%, transparent 45%),
+    radial-gradient(900px 500px at 50% 30%, rgba(255,255,255,0.18), transparent 60%),
+    radial-gradient(800px 450px at 50% 65%, rgba(255,255,255,0.10), transparent 65%);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* 하단 실루엣(고정) */
+.App::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 36%;
+  background:
+    linear-gradient(to top, rgba(0, 10, 40, 0.55) 0%, rgba(0, 10, 40, 0.10) 55%, transparent 100%),
+    url("data:image/svg+xml,%3Csvg width='1200' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,400 L120,360 L260,382 L420,330 L580,365 L760,315 L930,355 L1080,300 L1200,340 L1200,400 Z' fill='rgba(0,20,60,0.45)'/%3E%3C/svg%3E") bottom/cover no-repeat;
+  pointer-events: none;
+}
+
+.particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.particle {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  animation: float 6s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(-20px) translateX(10px);
+    opacity: 1;
+  }
+}
+
+.breathing-container {
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.app-title {
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+  font-weight: 800;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.2px;
+}
+
+.app-subtitle {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  font-weight: 500;
+  margin-bottom: 26px;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.breathing-section {
+  margin-bottom: 18px;
+}
+
+.instruction-text-top {
+  font-size: 1.05rem;
+  margin-bottom: 16px;
+  opacity: 0.95;
+  font-weight: 600;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.breathing-circle-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 22px 0 8px;
+  position: relative;
+  height: 360px;
+}
+
+.progress-ring {
+  position: absolute;
+  z-index: 3;
+  width: 340px;
+  height: 340px;
+  filter: drop-shadow(0 10px 24px rgba(0,0,0,0.25));
+  pointer-events: none;
+}
+
+.progress-ring.inhale {
+  /* 링 크기는 고정, fill만 애니메이션 */
+}
+
+.progress-ring.exhale {
+  /* 링 크기는 고정, fill만 애니메이션 */
+}
+
+@keyframes progress-ring-in {
+  from {
+    width: 240px;
+    height: 240px;
+  }
+  to {
+    width: 340px;
+    height: 340px;
+  }
+}
+
+@keyframes progress-ring-out {
+  from {
+    width: 340px;
+    height: 340px;
+  }
+  to {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+.progress-ring-fill {
+  fill: none;
+  stroke: url(#progressGradient);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 565.48;
+  stroke-dashoffset: 565.48;
+}
+
+.progress-ring-fill.inhale {
+  animation: progress-fill-in 4s linear forwards;
+}
+
+.progress-ring-fill.exhale {
+  animation: progress-fill-out 5s linear forwards;
+}
+
+@keyframes progress-fill-in {
+  from {
+    stroke-dashoffset: 565.48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes progress-fill-out {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 565.48;
+  }
+}
+
+.progress-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-ring-background {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 3;
+}
+
+.breathing-circle {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), rgba(255,255,255,0.10) 45%, rgba(255,255,255,0.06) 100%);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 
+    0 18px 60px rgba(0, 0, 0, 0.22),
+    inset 0 0 70px rgba(255, 255, 255, 0.10);
+  position: relative;
+  z-index: 2;
+  transform: scale(1);
+  will-change: transform;
+}
+
+.App.v2.is-running .breathing-circle.inhale {
+  animation: breathe-in 4s ease-in-out forwards;
+}
+
+.App.v2.is-running .breathing-circle.exhale {
+  animation: breathe-out 5s ease-in-out forwards;
+}
+
+.App.v2.is-paused .breathing-circle,
+.App.v2.is-paused .progress-ring-fill {
+  animation-play-state: paused;
+}
+
+@keyframes breathe-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.28);
+  }
+}
+
+@keyframes breathe-out {
+  from {
+    transform: scale(1.28);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.human-silhouette {
+  position: absolute;
+  width: 60%;
+  height: 70%;
+  background: rgba(173, 216, 230, 0.4);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.inhale-silhouette {
+  background: rgba(173, 216, 230, 0.5);
+}
+
+.exhale-silhouette {
+  background: rgba(173, 216, 230, 0.3);
+}
+
+.lungs-glow {
+  width: 80%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(135, 206, 250, 0.8) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: glow-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 30px rgba(135, 206, 250, 0.6);
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.eyes-closed {
+  position: absolute;
+  top: 25%;
+  width: 100%;
+  height: 4px;
+  background: rgba(100, 150, 200, 0.6);
+  border-radius: 2px;
+}
+
+.eyes-closed::before,
+.eyes-closed::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 20px;
+  height: 4px;
+  background: rgba(100, 150, 200, 0.6);
+  border-radius: 2px;
+}
+
+.eyes-closed::before {
+  left: 20%;
+}
+
+.eyes-closed::after {
+  right: 20%;
+}
+
+.circle-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+}
+
+.phase-text {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  text-shadow: 0 10px 18px rgba(0, 0, 0, 0.22);
+  letter-spacing: 1px;
+}
+
+.timer-text {
+  font-size: 3.6rem;
+  font-weight: 900;
+  text-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+  line-height: 1;
+  margin-bottom: 5px;
+}
+
+.seconds-text {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  font-weight: 600;
+  text-shadow: 0 10px 16px rgba(0, 0, 0, 0.22);
+}
+
+.time-remaining {
+  margin: 30px 0;
+  text-align: center;
+}
+
+.time-remaining-value {
+  font-size: 2.7rem;
+  font-weight: 900;
+  text-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+  margin-bottom: 5px;
+}
+
+.time-remaining-label {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  font-weight: 600;
+  text-shadow: 0 10px 16px rgba(0, 0, 0, 0.22);
+  letter-spacing: 1px;
+}
+
+.controls {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.btn {
+  padding: 14px 26px;
+  font-size: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 800;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-start {
+  background: rgba(255, 255, 255, 0.95);
+  color: #1f3bb3;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.btn-secondary {
+  background: rgba(15, 30, 90, 0.55);
+  color: #fff;
+  border-color: rgba(135, 206, 235, 0.35);
+  backdrop-filter: blur(14px);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+@media (max-width: 768px) {
+  .app-title {
+    font-size: 1.45rem;
+  }
+
+  .breathing-circle-wrapper {
+    height: 300px;
+  }
+
+  .progress-ring {
+    width: 300px;
+    height: 300px;
+  }
+
+  .breathing-circle {
+    width: 220px;
+    height: 220px;
+  }
+
+  .phase-text {
+    font-size: 1rem;
+  }
+
+  .timer-text {
+    font-size: 2.5rem;
+  }
+
+  .time-remaining-value {
+    font-size: 2rem;
+  }
+
+  .btn {
+    padding: 12px 25px;
+    font-size: 0.9rem;
+    min-width: 120px;
+  }
+}
